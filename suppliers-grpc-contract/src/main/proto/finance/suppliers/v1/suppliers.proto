@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package finance.suppliers.v1;
+
+option java_multiple_files = true;
+option java_package = "com.finance.suppliers.v1";
+
+service SuppliersService {
+  // Registered as suppliers.create on a ledger resource. The consumer
+  // presents its OAuth access token in gRPC authorization metadata.
+  // The server checks current access and ledger eligibility before writing or
+  // replaying an idempotent result. Only explicit ALLOW permits execution.
+  // Invalid tokens return UNAUTHENTICATED. Policy denial and unavailable
+  // ledgers return PERMISSION_DENIED. Dependency errors prevent writes.
+  rpc CreateSupplier(CreateSupplierRequest) returns (CreateSupplierResponse);
+}
+
+message CreateSupplierRequest {
+  // The immutable AccountsService ID used for every check and the write.
+  string ledger_id = 1;
+  string display_name = 2;
+  // Scoped to the application, ledger and operation. A retry with the same
+  // input returns the original ID. Reuse with different input conflicts.
+  string request_id = 3;
+}
+
+message CreateSupplierResponse {
+  string supplier_id = 1;
+  string ledger_id = 2;
+}
