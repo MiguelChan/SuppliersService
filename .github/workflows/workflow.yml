@@ -25,3 +25,31 @@ jobs:
           architecture: x64
       - name: Run release script
         run: ./gradlew release
+  supplier-ledger-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout AuthorizationService policy runtime
+        uses: actions/checkout@v4
+        with:
+          repository: MiguelChan/AuthorizationService
+          ref: 174788b257d7ff08eb436cc9f8b49a7c79e5077a
+          path: .e2e/authorization
+          persist-credentials: false
+      - name: Checkout AccountsService ledger runtime
+        uses: actions/checkout@v4
+        with:
+          repository: MiguelChan/AccountsService
+          ref: ed643f0076769d829ccc6f114c1fe79da742341c
+          path: .e2e/accounts
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify supplier creation, isolation and live block
+        run: bash scripts/run-ledger-pilot.sh .e2e/authorization .e2e/accounts
